@@ -1,10 +1,136 @@
-<html><head><title>Privacy Policy - Turbo 26 Robo</title></head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TURBO26 - Shop & Stake</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+  body{background:#0a0a12;color:#fff}
+  header{background:#12121f;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+  .logo{font-size:24px;font-weight:900;color:#facc15}.logo span{color:#fff}
+  nav a{color:#ddd;text-decoration:none;margin:0 12px;font-size:14px}
+  .wallet-btn{background:#facc15;color:#000;border:none;padding:10px 18px;border-radius:20px;font-weight:700;cursor:pointer}
+  .hero{text-align:center;padding:40px 20px;background:linear-gradient(135deg,#facc15,#f97316);color:#000}
+  .hero h1{font-size:38px}.hero p{margin:10px 0 20px}
+  .hero button{background:#000;color:#fff;padding:12px 25px;border:none;border-radius:25px;cursor:pointer;font-weight:700}
+  .container{max-width:1100px;margin:auto;padding:20px}
+  .section-title{font-size:22px;margin:25px 0 15px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:15px}
+  .card{background:#1a1a2e;border-radius:15px;overflow:hidden;padding-bottom:15px;text-align:center;border:1px solid #2a2a45}
+  .card img{width:100%;height:160px;object-fit:cover}
+  .card h3{margin:10px 0 5px}.card p{color:#aaa;font-size:13px}
+  .price{color:#facc15;font-weight:800;margin:8px 0}
+  .buy{background:#facc15;border:none;padding:9px 20px;border-radius:20px;font-weight:700;cursor:pointer}
+  /* STAKE GAME */
+  .stake-box{background:#1a1a2e;border:2px solid #facc15;border-radius:20px;padding:25px;text-align:center;margin-top:20px}
+  .balance{font-size:20px;margin-bottom:10px}.balance b{color:#facc15}
+  .coin{font-size:70px;margin:15px 0}
+  .choice-btn{padding:12px 25px;margin:5px;border-radius:25px;border:2px solid #333;background:#222;color:#fff;cursor:pointer;font-size:16px;font-weight:700}
+  .choice-btn.active{background:#facc15;color:#000;border-color:#facc15}
+  input{padding:12px;width:180px;border-radius:10px;border:1px solid #333;background:#0a0a12;color:#fff;text-align:center;font-size:16px}
+  .flip-btn{background:#facc15;color:#000;padding:13px 40px;border:none;border-radius:25px;font-weight:900;margin-top:15px;cursor:pointer;font-size:16px}
+  #result{margin-top:15px;font-weight:700;min-height:24px}
+  footer{text-align:center;padding:30px;color:#777;font-size:13px}
+</style>
+</head>
 <body>
-<h1>Privacy Policy for Turbo 26 Robo</h1>
-<p>Last updated: 14 November 2026</p>
-<p>This game does NOT collect, store, or share any personal information.</p>
-<p>This game does not require any login.</p>
-<p>Current version does not contain any ads.</p>
-<p>This game is safe for all ages.</p>
-<p>Contact us: singh.anita198820@gmail.com</p>
-</body></html>
+
+<header>
+  <div class="logo">TURBO<span>26</span></div>
+  <nav><a href="#shop">Shop</a><a href="#stake">Stake Game</a><a href="#orders">My Orders</a></nav>
+  <button class="wallet-btn" onclick="connectWallet()" id="walletBtn">Connect MetaMask</button>
+</header>
+
+<div class="hero">
+  <h1>Shop. Play. Win.</h1>
+  <p>E-commerce + Turbo Stake Game in One Place</p>
+  <button onclick="document.getElementById('stake').scrollIntoView({behavior:'smooth'})">Play Stake Now</button>
+</div>
+
+<div class="container">
+  <h2 class="section-title" id="shop">🛍️ Featured Products</h2>
+  <div class="grid" id="products"></div>
+
+  <h2 class="section-title" id="stake">🎮 TURBO26 Stake - Coin Flip</h2>
+  <div class="stake-box">
+    <div class="balance">Demo Balance: <b><span id="bal">10000</span> TURBO26</b></div>
+    <div class="coin" id="coin">🪙</div>
+    <div>
+      <button class="choice-btn active" id="btnHead" onclick="selectChoice('HEAD')">HEAD</button>
+      <button class="choice-btn" id="btnTail" onclick="selectChoice('TAIL')">TAIL</button>
+    </div>
+    <br>
+    <input type="number" id="amount" value="100" min="10">
+    <p style="font-size:12px;color:#aaa;margin-top:8px">Min 10 - Win 2x on correct guess</p>
+    <br>
+    <button class="flip-btn" onclick="flipCoin()">FLIP & STAKE</button>
+    <div id="result"></div>
+    <p style="font-size:12px;color:#888;margin-top:10px">Cart Total: <span id="cartTotal">0</span> TURBO26 | <a href="#" style="color:#facc15" onclick="checkout()">Checkout</a></p>
+  </div>
+</div>
+
+<footer>© 2026 TURBO26 Demo - For Learning Only. No Real Money.</footer>
+
+<script>
+let balance = 10000;
+let choice = 'HEAD';
+let cart = 0;
+
+const products = [
+  {name:"Turbo T-Shirt", price:499, img:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400", desc:"Premium Cotton Tee"},
+  {name:"Turbo Headphones", price:1999, img:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400", desc:"Bass Boosted"},
+  {name:"Turbo Sneakers", price:2999, img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400", desc:"Fast & Light"},
+  {name:"Turbo Watch", price:3999, img:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400", desc:"Smart Watch"},
+];
+
+let html = "";
+products.forEach((p,i)=>{
+  html += `<div class="card"><img src="${p.img}"><h3>${p.name}</h3><p>${p.desc}</p><div class="price">₹${p.price} / ${p.price} TURBO26</div><button class="buy" onclick="addToCart(${p.price},'${p.name}')">Add to Cart</button></div>`;
+});
+document.getElementById('products').innerHTML = html;
+
+function addToCart(price,name){
+  cart += price;
+  document.getElementById('cartTotal').innerText = cart;
+  alert(name + " added to cart!");
+}
+function checkout(){
+  if(cart==0) return alert("Cart empty!");
+  alert("Order Placed! Total: "+cart+" TURBO26");
+  cart=0; document.getElementById('cartTotal').innerText=0;
+}
+function selectChoice(c){
+  choice=c;
+  document.getElementById('btnHead').classList.toggle('active',c=='HEAD');
+  document.getElementById('btnTail').classList.toggle('active',c=='TAIL');
+}
+function flipCoin(){
+  let amt = parseInt(document.getElementById('amount').value);
+  if(amt < 10) return alert("Min 10");
+  if(amt > balance) return alert("Low Balance!");
+  let result = Math.random() < 0.5 ? 'HEAD' : 'TAIL';
+  document.getElementById('coin').innerText = result=='HEAD' ? '👑' : '🦅';
+  if(result==choice){
+    balance += amt;
+    document.getElementById('result').innerText = "🎉 YOU WIN! +"+amt+" TURBO26";
+    document.getElementById('result').style.color="#22c55e";
+  } else {
+    balance -= amt;
+    document.getElementById('result').innerText = "💔 YOU LOSE! -"+amt+" TURBO26 | Result was "+result;
+    document.getElementById('result').style.color="#ef4444";
+  }
+  document.getElementById('bal').innerText = balance;
+}
+// Real MetaMask Connect - Demo Only
+async function connectWallet(){
+  if(window.ethereum){
+    try{
+      const acc = await window.ethereum.request({method:'eth_requestAccounts'});
+      document.getElementById('walletBtn').innerText = acc[0].slice(0,6)+"..."+acc[0].slice(-4);
+    }catch(e){ alert("Connect rejected"); }
+  } else { alert("MetaMask not found! Open in MetaMask Browser."); }
+}
+</script>
+</body>
+</html>
