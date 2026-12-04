@@ -76,6 +76,17 @@ async function placeOrder(){
         params:[{ from: acc[0], to: T26_CONTRACT, value:'0x0', data: data, chainId: chainId }]
       });
       done.innerText="🎉 TURBO26 Payment Done! Tx: "+tx;
+      // Order ko Save karo
+let orders = JSON.parse(localStorage.getItem('t26_orders') || '[]');
+orders.push({
+  item: "Turbo 26 Shoes",
+  price: "₹2498 / 2498 T26",
+  pay: pay,
+  tx: tx, // Tx Hash
+  from: acc[0],
+  time: new Date().toLocaleString('en-IN')
+});
+localStorage.setItem('t26_orders', JSON.stringify(orders));
       alert("TURBO26 Payment Successful! Token tere Wallet me aa gaya.");
     }catch(err){ alert("Payment Cancelled"); }
     return;
