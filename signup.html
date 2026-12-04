@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Sign Up - TURBO26</title>
+<style>body{font-family:Arial;background:#0a0a12;color:#fff;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0}.box{background:#1a1a2e;padding:30px;border-radius:20px;width:100%;max-width:380px;text-align:center}h1{color:#facc15}input{width:100%;padding:13px;margin:8px 0;border-radius:12px;border:1px solid #333;background:#0a0a12;color:#fff;box-sizing:border-box}.btn{background:#facc15;color:#000;padding:13px;width:100%;border:none;border-radius:25px;font-weight:900;cursor:pointer;margin-top:10px}.link{color:#facc15;text-decoration:none;font-size:14px}</style></head>
+<body>
+<div class="box">
+<h1>TURBO<span style="color:#fff">26</span></h1>
+<p>Create Your Account</p>
+<input type="text" id="name" placeholder="Full Name">
+<input type="email" id="email" placeholder="Email Address">
+<input type="tel" id="phone" placeholder="Phone Number">
+<input type="password" id="pass" placeholder="Create Password">
+<input type="password" id="cpass" placeholder="Confirm Password">
+<label style="font-size:13px;color:#aaa"><input type="checkbox" id="agree" style="width:auto"> I agree to <a href="terms.html" class="link">Terms & Conditions</a></label>
+<button class="btn" onclick="signup()">Create Account</button>
+<br><br>
+<a class="link" href="login.html">Already have account? Login</a><br><br>
+<a class="link" href="index.html">← Back to Home</a>
+<p id="msg" style="color:#22c55e"></p>
+</div>
+<script>
+function signup(){
+  let n=document.getElementById('name').value, p=document.getElementById('pass').value, cp=document.getElementById('cpass').value, ag=document.getElementById('agree').checked;
+  if(!n||!p) return alert("Saare fields bharo");
+  if(p!==cp) return alert("Password match nahi ho raha");
+  if(!ag) return alert("Terms ko Tick karo");
+  document.getElementById('msg').innerText="Account Created! Welcome "+n;
+  setTimeout(()=>location.href="login.html",1200);
+}
+</script>
+</body></html>
