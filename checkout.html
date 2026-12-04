@@ -18,10 +18,11 @@
 </div>
 
 <div class="box"><h3>3. Payment Method</h3>
-<button class="pay-btn active" onclick="selPay(this,'UPI')">UPI</button>
-<button class="pay-btn" onclick="selPay(this,'Cash on Delivery')">Cash on Delivery</button>
-<button class="pay-btn" onclick="selPay(this,'MetaMask - BNB')">🦊 MetaMask - BNB</button>
-<button class="pay-btn" onclick="selPay(this,'TURBO26 Token')">TURBO26 Token</button>
+<button class="pay-btn" onclick="selPay(this,'UPI')">UPI</button>
+<button class="pay-btn" onclick="selPay(this,'BNB')">Pay with BNB</button>
+<button class="pay-btn" onclick="selPay(this,'TURBO26 BSC')">Pay with TURBO26 - BSC</button>
+<button class="pay-btn" onclick="selPay(this,'TURBO26 Polygon')">Pay with TURBO26 - Polygon</button>
+<button class="pay-btn" onclick="selPay(this,'TURBO26 Base')">Pay with TURBO26 - Base</button>
 <p id="payInfo" style="font-size:13px;color:#aaa">UPI se pay karoge to QR aayega.</p>
 </div>
 
@@ -30,49 +31,57 @@
 
 <script>
 let pay="UPI";
-function selPay(el,v){ 
-  pay=v; 
-  document.querySelectorAll('.pay-btn').forEach(b=>b.classList.remove('active')); 
-  el.classList.add('active'); 
-}
+function selPay(el,v){ pay=v; document.querySelectorAll('.pay-btn').forEach(b=>b.classList.remove('active')); el.classList.add('active'); }
+
+const MY_WALLET = "0xe3890C17e8989B7cBDf0Ff0C82459D009ADCAE6B";
+const T26_CONTRACT = "0x5a11875C985404288497c59778179b8fE2559d6d"; // Same on BSC, Polygon, Base
 
 async function placeOrder(){
   let done = document.getElementById('done');
 
-  // --- BNB / MetaMask Payment ---
-  if(pay.includes("MetaMask") || pay.includes("BNB") || pay.includes("Crypto")){
-    if(!window.ethereum){
-      alert("MetaMask App ke Browser me kholo ya MetaMask install karo");
-      return;
-    }
-    try{
-      const accounts = await window.ethereum.request({method:'eth_requestAccounts'});
-      
-      // TERA WALLET ADDRESS
-      const YOUR_WALLET = "0xe3890C17e8989B7cBDf0Ff0C82459D009ADCAE6B";
-      
-      // 0.005 BNB = approx ₹2498 - Rate badle to yaha badal dena
-      const amountInBNB = "0.005"; 
-      const valueHex = "0x" + (parseFloat(amountInBNB) * 1e18).toString(16);
-
-      const tx = await window.ethereum.request({
-        method:'eth_sendTransaction',
-        params:[{ 
-          from: accounts[0], 
-          to: YOUR_WALLET, 
-          value: valueHex, 
-          chainId:'0x38' // BSC Mainnet
-        }]
-      });
-      done.innerText="🎉 Payment Successful! Tx: "+tx;
-      alert("Payment Successful! Paisa tere Wallet me aa gaya.");
-    }catch(err){ 
-      alert("Payment Cancelled / Failed"); 
-    }
+  // 1. BNB Payment
+  if(pay.includes("BNB")){
+    if(!window.ethereum) return alert("MetaMask kholo");
+    const acc = await window.ethereum.request({method:'eth_requestAccounts'});
+    const val = "0x" + (0.005 * 1e18).toString(16);
+    const tx = await window.ethereum.request({method:'eth_sendTransaction', params:[{from:acc[0], to:MY_WALLET, value:val, chainId:'0x38'}]});
+    done.innerText="🎉 BNB Payment Done! Tx: "+tx;
     return;
   }
 
-  // --- Baaki Payment (UPI / COD) ---
+  // 2. TURBO26 Payment - BSC / Polygon / Base
+  if(pay.includes("TURBO26")){
+    if(!window.ethereum) return alert("MetaMask kholo");
+    const acc = await window.ethereum.request({method:'eth_requestAccounts'});
+
+    let chainId = '0x38'; // Default BSC
+    if(pay.includes("Polygon")) chainId = '0x89'; // Polygon = 137
+    if(pay.includes("Base")) chainId = '0x2105'; // Base = 8453
+
+    // Network Switch karwao
+    try{
+      await window.ethereum.request({method:'wallet_switchEthereumChain', params:[{chainId:chainId}]});
+    }catch(e){ alert("Us Chain pe Switch karo: "+pay); return; }
+
+    // 1000 T26 = 1 Order (apne hisab se badal sakta hai)
+    // Token me 18 decimals hai
+    let tokenAmount = (1000 * 1e18).toString(16).padStart(64,'0');
+    let toAddr = MY_WALLET.slice(2).padStart(64,'0');
+    // transfer(address,uint256) = 0xa9059cbb
+    let data = "0xa9059cbb" + toAddr + tokenAmount;
+
+    try{
+      const tx = await window.ethereum.request({
+        method:'eth_sendTransaction',
+        params:[{ from: acc[0], to: T26_CONTRACT, value:'0x0', data: data, chainId: chainId }]
+      });
+      done.innerText="🎉 TURBO26 Payment Done! Tx: "+tx;
+      alert("TURBO26 Payment Successful! Token tere Wallet me aa gaya.");
+    }catch(err){ alert("Payment Cancelled"); }
+    return;
+  }
+
+  // 3. UPI / COD
   done.innerText="🎉 Order Placed! Payment: "+pay;
 }
 </script>
