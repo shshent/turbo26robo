@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Login - TURBO26</title>
+<style>body{font-family:Arial;background:#0a0a12;color:#fff;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0}.box{background:#1a1a2e;padding:30px;border-radius:20px;width:100%;max-width:380px;text-align:center}h1{color:#facc15}input{width:100%;padding:13px;margin:8px 0;border-radius:12px;border:1px solid #333;background:#0a0a12;color:#fff;box-sizing:border-box}.btn{background:#facc15;color:#000;padding:13px;width:100%;border:none;border-radius:25px;font-weight:900;cursor:pointer;margin-top:10px}.wallet{background:#fff;color:#000}.link{color:#facc15;text-decoration:none;font-size:14px}</style></head>
+<body>
+<div class="box">
+<h1>TURBO<span style="color:#fff">26</span></h1>
+<p>Welcome Back!</p>
+<input type="email" id="email" placeholder="Email Address">
+<input type="password" id="pass" placeholder="Password">
+<button class="btn" onclick="login()">Login</button>
+<p style="color:#888">OR</p>
+<button class="btn wallet" onclick="loginWallet()">🦊 Login with MetaMask</button>
+<br><br>
+<a class="link" href="signup.html">Don't have account? Sign Up</a><br><br>
+<a class="link" href="index.html">← Back to Home</a>
+<p id="msg" style="color:#22c55e"></p>
+</div>
+<script>
+function login(){ let e=document.getElementById('email').value; if(!e) return alert("Email daalo"); document.getElementById('msg').innerText="Login Successful! Welcome "+e; setTimeout(()=>location.href="index.html",1000); }
+async function loginWallet(){ if(window.ethereum){ const a=await window.ethereum.request({method:'eth_requestAccounts'}); document.getElementById('msg').innerText="Connected: "+a[0].slice(0,6)+"..."+a[0].slice(-4); } else alert("MetaMask App ke Browser me kholo"); }
+</script>
+</body></html>
