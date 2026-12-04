@@ -65,7 +65,7 @@ async function placeOrder(){
 
     // 1000 T26 = 1 Order (apne hisab se badal sakta hai)
     // Token me 18 decimals hai
-    let tokenAmount = (1000 * 1e18).toString(16).padStart(64,'0');
+    let tokenAmount = (2498 * 1e18).toString(16).padStart(64,'0');
     let toAddr = MY_WALLET.slice(2).padStart(64,'0');
     // transfer(address,uint256) = 0xa9059cbb
     let data = "0xa9059cbb" + toAddr + tokenAmount;
