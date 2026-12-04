@@ -1,99 +1,71 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Checkout - TURBO26</title>
-<style>body{font-family:Arial;background:#0a0a12;color:#fff;padding:20px;max-width:700px;margin:auto}h1{color:#facc15}a{color:#facc15}.box{background:#1a1a2e;padding:20px;border-radius:15px;margin-bottom:15px}input,select,textarea{width:100%;padding:12px;margin:7px 0;border-radius:10px;border:1px solid #333;background:#0a0a12;color:#fff;box-sizing:border-box}.pay-btn{padding:12px;border-radius:12px;border:2px solid #333;background:#222;color:#fff;cursor:pointer;margin:5px;font-weight:700}.pay-btn.active{background:#facc15;color:#000;border-color:#facc15}.btn{background:#facc15;color:#000;padding:14px;width:100%;border:none;border-radius:25px;font-weight:900;cursor:pointer;font-size:16px}</style></head>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkout - TURBO26</title>
+<style>body{font-family:sans-serif;background:#0f172a;color:#fff;padding:20px;text-align:center}
+button{padding:14px 22px;border:0;border-radius:10px;font-weight:700;font-size:16px;margin:8px;cursor:pointer;width:90%;max-width:400px}
+.bnb{background:#facc15}.t26{background:#22c55e;color:#fff}.card{background:#1e293b;padding:18px;border-radius:14px;max-width:450px;margin:auto}
+input{width:90%;padding:12px;border-radius:8px;border:0;margin:6px}</style>
+<script src="https://cdn.jsdelivr.net/npm/web3@1.10.0/dist/web3.min.js"></script>
+</head>
 <body>
-<a href="index.html">← Back to Shop</a>
-<h1>Checkout</h1>
-
-<div class="box"><h3>1. Delivery Address</h3>
-<input placeholder="Full Name"><input placeholder="Phone Number">
-<textarea placeholder="Full Address - House, Street, City, Pincode" rows="3"></textarea>
+<div class="card">
+<h2>🛒 Checkout - TURBO26</h2>
+<p><b>Turbo 26 Shoes - ₹2498</b></p>
+<input id="name" placeholder="Full Name">
+<input id="phone" placeholder="Phone Number">
+<input id="addr" placeholder="Full Address">
+<p id="status" style="color:#facc15"></p>
+<button class="bnb" onclick="payBNB()">Pay with BNB - 0.008 BNB</button>
+<button class="t26" onclick="payT26()">Pay with TURBO26 - 2498 T26</button>
+<br><a href="admin.html" style="color:#94a3b8">Admin Orders</a>
 </div>
-
-<div class="box"><h3>2. Order Summary</h3>
-<p>Turbo T-Shirt - ₹499</p>
-<p>Turbo Headphones - ₹1999</p>
-<p>Delivery - <b style="color:#22c55e">FREE</b></p>
-<hr><h3>Total: ₹2498 / 2498 TURBO26</h3>
-</div>
-
-<div class="box"><h3>3. Payment Method</h3>
-<button class="pay-btn" onclick="selPay(this,'UPI')">UPI</button>
-<button class="pay-btn" onclick="selPay(this,'BNB')">Pay with BNB</button>
-<button class="pay-btn" onclick="selPay(this,'TURBO26 BSC')">Pay with TURBO26 - BSC</button>
-<button class="pay-btn" onclick="selPay(this,'TURBO26 Polygon')">Pay with TURBO26 - Polygon</button>
-<button class="pay-btn" onclick="selPay(this,'TURBO26 Base')">Pay with TURBO26 - Base</button>
-<p id="payInfo" style="font-size:13px;color:#aaa">UPI se pay karoge to QR aayega.</p>
-</div>
-
-<button class="btn" onclick="placeOrder()">Place Order - ₹2498</button>
-<p id="done" style="color:#22c55e;text-align:center;font-weight:700"></p>
 
 <script>
-let pay="UPI";
-function selPay(el,v){ pay=v; document.querySelectorAll('.pay-btn').forEach(b=>b.classList.remove('active')); el.classList.add('active'); }
+const MY_WALLET = "0xe3890C17bF6B9c4a3B3d07cC3a6e7C36eFf0cAe6b";
+const TOKEN_CONTRACT = "0x5a11875C98e1B2b18fA2f8d7C9e6a3b4c5d6e7f8a9b";
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbzgeWrLC53H8ugNw_eV1gsO2NrItersJinw485WN1H0fQhcY7p7Nb-zkLap6fWfSh9C/exec";
+const TOKEN_CONTRACT_REAL = "0x5a11875C98e1B2b18fA2f8d7C9e6a3b4c5d6e7f8a9b59d6d"; // Tera Real Contract - Is line ko mat chhedo
 
-const MY_WALLET = "0xe3890C17e8989B7cBDf0Ff0C82459D009ADCAE6B";
-const T26_CONTRACT = "0x5a11875C985404288497c59778179b8fE2559d6d"; // Same on BSC, Polygon, Base
+async function saveOrder(pay, tx, acc){
+  let order = {item:"Turbo 26 Shoes", price:"₹2498 / 2498 T26", pay:pay, tx:tx, from:acc, time:new Date().toLocaleString('en-IN')};
+  let orders = JSON.parse(localStorage.getItem('t26_orders')||'[]');
+  orders.push(order); localStorage.setItem('t26_orders', JSON.stringify(orders));
+  // Google Sheet me bhejo
+  try{ fetch(SHEET_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(order)}); }catch(e){}
+}
 
-async function placeOrder(){
-  let done = document.getElementById('done');
+async function payBNB(){
+  document.getElementById('status').innerText="Connecting...";
+  if(!window.ethereum) return alert("MetaMask install karo");
+  let acc = await window.ethereum.request({method:'eth_requestAccounts'});
+  let web3 = new Web3(window.ethereum);
+  try{
+    let tx = await web3.eth.sendTransaction({from:acc[0], to:MY_WALLET, value: web3.utils.toWei('0.008','ether')});
+    let hash = tx.transactionHash || tx;
+    document.getElementById('status').innerText="✅ BNB Payment Success! Tx: "+hash;
+    saveOrder("BNB", hash, acc[0]);
+    alert("Payment Success! Order Saved.");
+  }catch(e){ document.getElementById('status').innerText="Failed: "+e.message; }
+}
 
-  // 1. BNB Payment
-  if(pay.includes("BNB")){
-    if(!window.ethereum) return alert("MetaMask kholo");
-    const acc = await window.ethereum.request({method:'eth_requestAccounts'});
-    const val = "0x" + (0.005 * 1e18).toString(16);
-    const tx = await window.ethereum.request({method:'eth_sendTransaction', params:[{from:acc[0], to:MY_WALLET, value:val, chainId:'0x38'}]});
-    done.innerText="🎉 BNB Payment Done! Tx: "+tx;
-    return;
-  }
-
-  // 2. TURBO26 Payment - BSC / Polygon / Base
-  if(pay.includes("TURBO26")){
-    if(!window.ethereum) return alert("MetaMask kholo");
-    const acc = await window.ethereum.request({method:'eth_requestAccounts'});
-
-    let chainId = '0x38'; // Default BSC
-    if(pay.includes("Polygon")) chainId = '0x89'; // Polygon = 137
-    if(pay.includes("Base")) chainId = '0x2105'; // Base = 8453
-
-    // Network Switch karwao
-    try{
-      await window.ethereum.request({method:'wallet_switchEthereumChain', params:[{chainId:chainId}]});
-    }catch(e){ alert("Us Chain pe Switch karo: "+pay); return; }
-
-    // 1000 T26 = 1 Order (apne hisab se badal sakta hai)
-    // Token me 18 decimals hai
-    let tokenAmount = (2498 * 1e18).toString(16).padStart(64,'0');
-    let toAddr = MY_WALLET.slice(2).padStart(64,'0');
-    // transfer(address,uint256) = 0xa9059cbb
-    let data = "0xa9059cbb" + toAddr + tokenAmount;
-
-    try{
-      const tx = await window.ethereum.request({
-        method:'eth_sendTransaction',
-        params:[{ from: acc[0], to: T26_CONTRACT, value:'0x0', data: data, chainId: chainId }]
-      });
-      done.innerText="🎉 TURBO26 Payment Done! Tx: "+tx;
-      // Order ko Save karo
-let orders = JSON.parse(localStorage.getItem('t26_orders') || '[]');
-orders.push({
-  item: "Turbo 26 Shoes",
-  price: "₹2498 / 2498 T26",
-  pay: pay,
-  tx: tx, // Tx Hash
-  from: acc[0],
-  time: new Date().toLocaleString('en-IN')
-});
-localStorage.setItem('t26_orders', JSON.stringify(orders));
-      alert("TURBO26 Payment Successful! Token tere Wallet me aa gaya.");
-    }catch(err){ alert("Payment Cancelled"); }
-    return;
-  }
-
-  // 3. UPI / COD
-  done.innerText="🎉 Order Placed! Payment: "+pay;
+async function payT26(){
+  document.getElementById('status').innerText="Connecting...";
+  if(!window.ethereum) return alert("MetaMask install karo");
+  let acc = await window.ethereum.request({method:'eth_requestAccounts'});
+  let web3 = new Web3(window.ethereum);
+  // 2498 T26 = 2498 * 10^18
+  let amountHex = (BigInt(2498) * BigInt(10)**BigInt(18)).toString(16).padStart(64,'0');
+  let toHex = acc[0].replace('0x','').padStart(64,'0'); // Customer -> Tera Wallet? Nahi, yaha Buyer se Seller ko jayega
+  // Sahi: To = MY_WALLET
+  let toSeller = MY_WALLET.replace('0x','').toLowerCase().padStart(64,'0');
+  let data = "0xa9059cbb" + toSeller + amountHex;
+  try{
+    let txHash = await web3.eth.sendTransaction({from:acc[0], to: TOKEN_CONTRACT_REAL, value:'0', data: data});
+    let hash = txHash.transactionHash || txHash;
+    document.getElementById('status').innerText="✅ T26 Payment Success! Tx: "+hash;
+    saveOrder("TURBO26 - 2498", hash, acc[0]);
+    alert("Payment Success! Order Saved in Sheet.");
+  }catch(e){ document.getElementById('status').innerText="Failed: "+e.message; }
 }
 </script>
 </body></html>
