@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>My Orders - TURBO26</title>
+<style>
+body{font-family:Arial;background:#0a0a12;color:#fff;padding:20px;max-width:800px;margin:auto}
+h1{color:#facc15}a{color:#facc15;text-decoration:none}
+.tabs{display:flex;gap:10px;margin:15px 0}
+.tab{padding:10px 18px;border-radius:20px;background:#1a1a2e;border:1px solid #333;cursor:pointer;color:#fff}
+.tab.active{background:#facc15;color:#000;font-weight:700}
+.card{background:#1a1a2e;border-radius:15px;padding:15px;margin-bottom:15px;display:flex;gap:15px;border:1px solid #2a2a45}
+.card img{width:90px;height:90px;object-fit:cover;border-radius:12px}
+.badge{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.green{background:#22c55e22;color:#22c55e}.yellow{background:#facc1522;color:#facc15}.blue{background:#3b82f622;color:#60a5fa}.red{background:#ef444422;color:#ef4444}
+.btn{padding:8px 15px;border-radius:20px;border:none;cursor:pointer;font-weight:700;margin-top:8px}
+.btn-track{background:#facc15}.btn-cancel{background:#333;color:#fff}.btn-return{background:#fff}
+.track-box{background:#12121f;border-radius:12px;padding:15px;margin-top:10px;display:none}
+.bar{height:8px;background:#333;border-radius:10px;overflow:hidden;margin:10px 0}
+.fill{height:100%;background:#facc15}
+.step{display:flex;justify-content:space-between;font-size:12px;color:#aaa}
+</style></head>
+<body>
+<a href="index.html">← Back to Home</a>
+<h1>My Orders</h1>
+
+<div class="tabs">
+<button class="tab active" onclick="filterOrder('all',this)">All</button>
+<button class="tab" onclick="filterOrder('delivered',this)">Delivered</button>
+<button class="tab" onclick="filterOrder('shipped',this)">Shipped</button>
+<button class="tab" onclick="filterOrder('cancelled',this)">Cancelled</button>
+</div>
+
+<div id="orders"></div>
+
+<script>
+let myOrders = [
+  {id:"T26-1001", name:"Turbo T-Shirt", price:499, img:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=200", status:"delivered", date:"2 Dec 2026", progress:100, step:"Delivered"},
+  {id:"T26-1002", name:"Turbo Headphones", price:1999, img:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=200", status:"shipped", date:"3 Dec 2026", progress:60, step:"Out for Delivery"},
+  {id:"T26-1003", name:"Turbo Sneakers", price:2999, img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=200", status:"shipped", date:"4 Dec 2026", progress:30, step:"Packed"},
+  {id:"T26-1004", name:"Turbo Watch", price:3999, img:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200", status:"cancelled", date:"1 Dec 2026", progress:0, step:"Cancelled"},
+];
+
+function show(filter="all"){
+  let html="";
+  myOrders.filter(o=> filter=="all" || o.status==filter).forEach((o,i)=>{
+    let badge = o.status=="delivered" ? '<span class="badge green">Delivered</span>' : o.status=="shipped" ? '<span class="badge yellow">Shipped</span>' : '<span class="badge red">Cancelled</span>';
+    html+=`<div class="card">
+      <img src="${o.img}">
+      <div style="flex:1">
+        <b>${o.name}</b> <span style="color:#aaa;font-size:13px">#${o.id}</span><br>
+        <span style="color:#aaa;font-size:13px">Ordered: ${o.date} • ₹${o.price}</span><br>
+        ${badge}<br>
+        <button class="btn btn-track" onclick="toggleTrack(${i})">Track Order</button>
+        ${o.status=="delivered" ? '<button class="btn btn-return" onclick="alert(\'Return Request Sent for '+o.id+'\')">Return</button>' : ''}
+        ${o.status=="shipped" ? '<button class="btn btn-cancel" onclick="cancelOrder('+i+')">Cancel</button>' : ''}
+        <div class="track-box" id="track${i}">
+          <b>Tracking: ${o.id}</b> - ${o.step}
+          <div class="bar"><div class="fill" style="width:${o.progress}%"></div></div>
+          <div class="step"><span>Ordered</span><span>Packed</span><span>Shipped</span><span>Delivered</span></div>
+          <p style="font-size:13px;color:#aaa;margin-top:10px">🚚 Expected Delivery: 6 Dec 2026 • Courier: Delhivery • OTP: 1234</p>
+        </div>
+      </div>
+    </div>`;
+  });
+  if(!html) html="<p style='text-align:center;color:#aaa'>No orders in this section.</p>";
+  document.getElementById('orders').innerHTML=html;
+}
+function filterOrder(f,el){ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); show(f); }
+function toggleTrack(i){ let e=document.getElementById('track'+i); e.style.display = e.style.display=="block" ? "none" : "block"; }
+function cancelOrder(i){ if(confirm("Cancel this order?")){ myOrders[i].status="cancelled"; myOrders[i].progress=0; myOrders[i].step="Cancelled"; show('all'); alert("Order Cancelled, Refund in 3-5 days"); } }
+show();
+</script>
+</body></html>
