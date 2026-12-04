@@ -30,15 +30,50 @@
 
 <script>
 let pay="UPI";
-function selPay(el,v){ pay=v; document.querySelectorAll('.pay-btn').forEach(b=>b.classList.remove('active')); el.classList.add('active'); document.getElementById('payInfo').innerText = v=="MetaMask - BNB" ? "MetaMask khulega, BNB me payment hoga." : v=="TURBO26 Token" ? "TURBO26 Token se payment hoga." : v+" se pay karoge."; }
+function selPay(el,v){ 
+  pay=v; 
+  document.querySelectorAll('.pay-btn').forEach(b=>b.classList.remove('active')); 
+  el.classList.add('active'); 
+}
+
 async function placeOrder(){
-  if(pay.includes("MetaMask")){
-    if(!window.ethereum) return alert("MetaMask App ke Browser me kholo");
-    const a=await window.ethereum.request({method:'eth_requestAccounts'});
-    document.getElementById('done').innerText="Payment Request Sent to "+a[0].slice(0,6)+"... - Order Placed!";
-  } else {
-    document.getElementById('done').innerText="🎉 Order Placed Successfully! Payment: "+pay;
+  let done = document.getElementById('done');
+
+  // --- BNB / MetaMask Payment ---
+  if(pay.includes("MetaMask") || pay.includes("BNB") || pay.includes("Crypto")){
+    if(!window.ethereum){
+      alert("MetaMask App ke Browser me kholo ya MetaMask install karo");
+      return;
+    }
+    try{
+      const accounts = await window.ethereum.request({method:'eth_requestAccounts'});
+      
+      // TERA WALLET ADDRESS
+      const YOUR_WALLET = "0xe3890C17e8989B7cBDf0Ff0C82459D009ADCAE6B";
+      
+      // 0.005 BNB = approx ₹2498 - Rate badle to yaha badal dena
+      const amountInBNB = "0.005"; 
+      const valueHex = "0x" + (parseFloat(amountInBNB) * 1e18).toString(16);
+
+      const tx = await window.ethereum.request({
+        method:'eth_sendTransaction',
+        params:[{ 
+          from: accounts[0], 
+          to: YOUR_WALLET, 
+          value: valueHex, 
+          chainId:'0x38' // BSC Mainnet
+        }]
+      });
+      done.innerText="🎉 Payment Successful! Tx: "+tx;
+      alert("Payment Successful! Paisa tere Wallet me aa gaya.");
+    }catch(err){ 
+      alert("Payment Cancelled / Failed"); 
+    }
+    return;
   }
+
+  // --- Baaki Payment (UPI / COD) ---
+  done.innerText="🎉 Order Placed! Payment: "+pay;
 }
 </script>
 </body></html>
