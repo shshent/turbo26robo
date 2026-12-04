@@ -20,3 +20,7 @@ function login(){ let e=document.getElementById('email').value; if(!e) return al
 async function loginWallet(){ if(window.ethereum){ const a=await window.ethereum.request({method:'eth_requestAccounts'}); document.getElementById('msg').innerText="Connected: "+a[0].slice(0,6)+"..."+a[0].slice(-4); } else alert("MetaMask App ke Browser me kholo"); }
 </script>
 </body></html>
+// login me check
+if(email=="admin@turbo26.in" && pass=="admin123"){
+  location.href="admin.html";
+}
