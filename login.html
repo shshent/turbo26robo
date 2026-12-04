@@ -17,15 +17,17 @@
 </div>
 <script>
 function login(){
-  let e=document.getElementById('email').value;
-  let p=document.getElementById('pass').value;
+  let e=document.getElementById('email').value.trim().toLowerCase();
+  let p=document.getElementById('pass').value.trim();
   if(!e) return alert("Email daalo");
-  // ADMIN CHECK - Yahi andar daalna tha
+  // ADMIN CHECK
   if(e=="admin@turbo26.in" && p=="admin123"){
+    localStorage.setItem("isAdmin","true");
     document.getElementById('msg').innerText="Welcome Admin! Opening Dashboard...";
     setTimeout(()=>location.href="admin.html",1000);
     return;
   }
+  localStorage.setItem("isAdmin","false");
   document.getElementById('msg').innerText="Login Successful! Welcome "+e;
   setTimeout(()=>location.href="index.html",1000);
 }
